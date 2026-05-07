@@ -6,6 +6,7 @@ from app.api import auth
 from app import crud
 from app.models import User, TaxForm, W2Form, Form1099, Dependent
 from app.services.pdf_generator import generate_tax_return_pdf
+from app.services.itr_forms import get_schema_metadata
 from datetime import datetime
 import json
 
@@ -36,11 +37,15 @@ async def export_itr_json(
     w2s = crud.get_form_w2s(db, form_id)
     form1099s = crud.get_form_1099s(db, form_id)
 
-    # Construct ITR-1 JSON Structure
-    # This is a simplified mapping to the official schema
+    selected_itr_form = form.selected_itr_form or "ITR-1"
+    schema_metadata = get_schema_metadata(selected_itr_form)
+
+    # Construct a response keyed by the selected form.
+    # Full field-level mapping remains schema-driven.
     itr_data = {
         "ITR": {
-            "ITR-1": {
+            selected_itr_form: {
+                "SchemaMetadata": schema_metadata,
                 "CreationInfo": {
                     "SWVersionNo": "1.0",
                     "SWCreatedBy": "TaxFluent_Agent",
@@ -118,7 +123,7 @@ async def export_itr_json(
         }
     }
 
-    filename = f"ITR-1_{form.year}_{current_user.id}.json"
+    filename = f"{selected_itr_form}_{form.year}_{current_user.id}.json"
     
     return JSONResponse(
         content=itr_data,

@@ -68,6 +68,7 @@ class TaxForm(Base):
     owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     year = Column(Integer, index=True, nullable=False)
     filing_status = Column(String)  # single, married_filing_jointly, married_filing_separately, head_of_household
+    selected_itr_form = Column(String, index=True)  # ITR-1 through ITR-7
     status = Column(String, default="in_progress")  # in_progress, completed, filed, accepted, rejected
     
     # Form data stored as JSON for flexibility

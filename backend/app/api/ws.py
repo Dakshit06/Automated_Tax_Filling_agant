@@ -1,6 +1,6 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from app.websockets.manager import manager
-from app.autogen_agents.manager import run_autogen_chat
+from agents.autogen.manager import run_autogen_chat
 import json
 
 router = APIRouter(tags=["WebSockets"])

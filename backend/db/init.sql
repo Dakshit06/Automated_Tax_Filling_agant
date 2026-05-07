@@ -1,19 +1,5 @@
--- Phase 1: LangGraph Checkpoint Tables
+-- PostgreSQL Extensions
 CREATE EXTENSION IF NOT EXISTS vector;
-
--- LangGraph state persistence
-CREATE TABLE IF NOT EXISTS langgraph_checkpoints (
-    thread_id TEXT NOT NULL,
-    checkpoint_id TEXT NOT NULL,
-    parent_checkpoint_id TEXT,
-    checkpoint JSONB NOT NULL,
-    metadata JSONB,
-    created_at TIMESTAMP DEFAULT NOW(),
-    PRIMARY KEY (thread_id, checkpoint_id)
-);
-
-CREATE INDEX idx_checkpoints_thread ON langgraph_checkpoints(thread_id);
-CREATE INDEX idx_checkpoints_parent ON langgraph_checkpoints(parent_checkpoint_id);
 
 -- Tax filing drafts with versioning
 CREATE TABLE IF NOT EXISTS tax_drafts (
