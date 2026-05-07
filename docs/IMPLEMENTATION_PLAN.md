@@ -440,7 +440,7 @@ Do you have receipts for the $1,500 donation you mentioned?"
 
 2. **Create Embeddings**:
    - Use OpenAI or Anthropic embeddings
-   - Store in ChromaDB/FAISS
+   - Store in PostgreSQL with pgvector
 
 3. **Semantic Search**:
    - User asks: "Can I deduct my home office?"

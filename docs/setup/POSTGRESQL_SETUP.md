@@ -88,30 +88,6 @@ Update the DATABASE_URL in `backend/.env.dev`:
 DATABASE_URL=postgresql://taxagent:taxagent_secure_password_2024@localhost:5432/tax_filing_db
 ```
 
----
-
-## Option 3: Quick Test with SQLite (Development Only)
-
-If you want to test quickly without PostgreSQL:
-
-1. Update `backend/app/database.py`:
-
-```python
-# For SQLite (development/testing only)
-DATABASE_URL = "sqlite:///./tax_filing.db"
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
-```
-
-2. Install SQLite support:
-
-```powershell
-pip install aiosqlite
-```
-
-**Note:** SQLite is NOT recommended for production. Use PostgreSQL for production deployment.
-
----
-
 ## Verify Installation
 
 Run the test script to verify database connection:

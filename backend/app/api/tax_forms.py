@@ -6,6 +6,7 @@ from typing import List, Optional
 from app import crud, schemas
 from app.database import get_db
 from app.api.auth import get_current_active_user
+from app.services.itr_forms import ITRSelection, select_itr_form
 
 router = APIRouter(
     prefix="/tax-forms",
@@ -48,6 +49,31 @@ async def create_tax_form(
     )
     
     return new_form
+
+
+@router.post("/recommend-itr", response_model=schemas.ITRSelectionResponse)
+async def recommend_itr_form(payload: schemas.ITRSelectionRequest):
+    """Recommend an ITR form from a structured tax profile."""
+    recommendation = select_itr_form(
+        ITRSelection(
+            filing_status=payload.filing_status,
+            annual_income=payload.annual_income,
+            has_business_income=payload.has_business_income,
+            has_professional_income=payload.has_professional_income,
+            uses_presumptive_scheme=payload.uses_presumptive_scheme,
+            has_multiple_house_properties=payload.has_multiple_house_properties,
+            has_capital_gains=payload.has_capital_gains,
+            has_foreign_assets=payload.has_foreign_assets,
+            entity_type=payload.entity_type,
+        )
+    )
+
+    return schemas.ITRSelectionResponse(
+        selected_itr_form=recommendation["selected_itr_form"],
+        reason=recommendation["reason"],
+        schema_path=recommendation["schema_path"],
+        eligible_forms=recommendation["eligible_forms"],
+    )
 
 
 @router.get("/", response_model=List[schemas.TaxForm])

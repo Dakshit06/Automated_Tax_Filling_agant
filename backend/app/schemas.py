@@ -103,6 +103,7 @@ class TaxFormBase(BaseModel):
     """Base tax form schema."""
     year: int = Field(..., ge=2000, le=2030)
     filing_status: Optional[str] = None
+    selected_itr_form: Optional[str] = None
 
 
 class TaxFormCreate(TaxFormBase):
@@ -113,6 +114,7 @@ class TaxFormCreate(TaxFormBase):
 class TaxFormUpdate(BaseModel):
     """Schema for updating tax form."""
     filing_status: Optional[str] = None
+    selected_itr_form: Optional[str] = None
     form_data: Optional[Dict[str, Any]] = None
     status: Optional[str] = None
 
@@ -134,6 +136,27 @@ class TaxForm(TaxFormBase):
     
     class Config:
         from_attributes = True
+
+
+class ITRSelectionRequest(BaseModel):
+    """Structured input used to recommend an ITR form."""
+    filing_status: str = Field(..., description="individual, huf, company, partnership, trust, etc.")
+    annual_income: float = Field(0.0, ge=0)
+    has_business_income: bool = False
+    has_professional_income: bool = False
+    uses_presumptive_scheme: bool = False
+    has_multiple_house_properties: bool = False
+    has_capital_gains: bool = False
+    has_foreign_assets: bool = False
+    entity_type: Optional[str] = None
+
+
+class ITRSelectionResponse(BaseModel):
+    """Recommended ITR form and the reason for the recommendation."""
+    selected_itr_form: str
+    reason: str
+    schema_path: str
+    eligible_forms: List[str]
 
 
 # ============================================================================

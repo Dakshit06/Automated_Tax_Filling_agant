@@ -4,7 +4,7 @@ from app.api.auth import get_current_active_user
 import shutil
 import os
 import uuid
-from app.autogen_agents.document_agent import create_document_agent
+from agents.autogen.document_agent import create_document_agent
 from autogen import UserProxyAgent
 import json
 

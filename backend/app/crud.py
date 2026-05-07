@@ -166,6 +166,7 @@ def create_tax_form(db: Session, user_id: int, form: schemas.TaxFormCreate) -> m
         owner_id=user_id,
         year=form.year,
         filing_status=form.filing_status,
+        selected_itr_form=form.selected_itr_form,
         status="in_progress",
         form_data={},
         total_income=0.0,

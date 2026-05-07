@@ -1,5 +1,5 @@
 """Database configuration and session management."""
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlalchemy.pool import QueuePool
 import os
@@ -8,8 +8,20 @@ from dotenv import load_dotenv
 # Load environment variables
 load_dotenv()
 
-# Get database URL from environment
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://taxagent:taxagent_secure_password_2024@localhost:5432/tax_filing_db")
+def _get_postgres_url() -> str:
+    """Load and validate PostgreSQL-only connection URL."""
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        raise RuntimeError("DATABASE_URL is required and must point to PostgreSQL")
+
+    normalized_url = database_url.lower()
+    if not (normalized_url.startswith("postgresql://") or normalized_url.startswith("postgres://")):
+        raise ValueError("Only PostgreSQL is supported. Set DATABASE_URL to a PostgreSQL connection string")
+
+    return database_url
+
+
+DATABASE_URL = _get_postgres_url()
 
 # Create SQLAlchemy engine with connection pooling
 engine = create_engine(
@@ -70,7 +82,7 @@ def check_db_connection():
     """
     try:
         db = SessionLocal()
-        db.execute("SELECT 1")
+        db.execute(text("SELECT 1"))
         db.close()
         return True
     except Exception as e:
